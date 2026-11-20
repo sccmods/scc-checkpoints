@@ -13,7 +13,6 @@ da=KONTROLPUNKTER
 ru=КОНТРОЛЬНЫЕ ТОЧКИ
 uk=КОНТРОЛЬНІ ТОЧКИ
 zh=检查点
-ar=نقاط الحفظ
 
 en=Save, reload and jump between checkpoints.
 fr=Sauvegardez, rechargez et passez d'un point de contrôle à l'autre.
@@ -27,7 +26,6 @@ da=Gem, genindlæs og hop mellem kontrolpunkter.
 ru=Сохранение, загрузка и переход между контрольными точками.
 uk=Збереження, перезавантаження й перехід між контрольними точками.
 zh=保存、重载检查点，并在检查点间跳转。
-ar=الحفظ وإعادة التحميل والتنقل بين نقاط الحفظ.
 
 en=SKIP AHEAD
 fr=SAUT EN AVANT
@@ -41,7 +39,6 @@ da=SPRING FREM
 ru=ПЕРЕХОД ВПЕРЕД
 uk=ПЕРЕХІД УПЕРЕД
 zh=超前跳转
-ar=القفز للأمام
 
 en=SAVE CHECKPOINT
 fr=NOUVEAU POINT DE CONTRÔLE
@@ -55,7 +52,6 @@ da=GEM KONTROLPUNKT
 ru=СОХРАНИТЬ ТОЧКУ
 uk=ЗБЕРЕГТИ ТОЧКУ
 zh=保存检查点
-ar=حفظ نقطة
 
 en=Saves a checkpoint where you stand.
 fr=Enregistre un point de contrôle là où vous êtes.
@@ -69,7 +65,6 @@ da=Gemmer et kontrolpunkt, hvor du står.
 ru=Сохраняет контрольную точку там, где вы стоите.
 uk=Зберігає контрольну точку там, де ви стоїте.
 zh=在你所在的位置保存检查点。
-ar=يحفظ نقطة حفظ في مكانك.
 
 en=PREVIOUS CHECKPOINT
 fr=POINT DE CONTRÔLE PRÉCÉDENT
@@ -83,7 +78,6 @@ da=FORRIGE KONTROLPUNKT
 ru=ПРЕДЫДУЩАЯ ТОЧКА
 uk=ПОПЕРЕДНЯ ТОЧКА
 zh=上一个检查点
-ar=النقطة السابقة
 
 en=Goes back to the checkpoint before.
 fr=Revient au point de contrôle précédent.
@@ -97,7 +91,6 @@ da=Går tilbage til det forrige kontrolpunkt.
 ru=Возврат к предыдущей контрольной точке.
 uk=Повертає до попередньої контрольної точки.
 zh=返回上一个检查点。
-ar=يعود إلى نقطة الحفظ السابقة.
 
 en=NEXT CHECKPOINT
 fr=POINT DE CONTRÔLE SUIVANT
@@ -111,7 +104,6 @@ da=NÆSTE KONTROLPUNKT
 ru=СЛЕДУЮЩАЯ ТОЧКА
 uk=НАСТУПНА ТОЧКА
 zh=下一个检查点
-ar=النقطة التالية
 
 en=Goes to the next checkpoint.
 fr=Passe au point de contrôle suivant.
@@ -125,7 +117,6 @@ da=Går til det næste kontrolpunkt.
 ru=Переход к следующей контрольной точке.
 uk=Переходить до наступної контрольної точки.
 zh=前往下一个检查点。
-ar=ينتقل إلى نقطة الحفظ التالية.
 
 en=RELOAD CHECKPOINT
 fr=RECHARGER POINT DE CONTRÔLE
@@ -139,7 +130,6 @@ da=GENINDLÆS KONTROLPUNKT
 ru=ЗАГРУЗИТЬ ТОЧКУ
 uk=ПЕРЕЗАВАНТАЖИТИ ТОЧКУ
 zh=重载检查点
-ar=إعادة تحميل النقطة
 
 en=Restarts from the current checkpoint.
 fr=Reprend depuis le point de contrôle actuel.
@@ -153,7 +143,6 @@ da=Starter forfra fra det aktuelle kontrolpunkt.
 ru=Перезапуск с текущей контрольной точки.
 uk=Перезапуск з поточної контрольної точки.
 zh=从当前检查点重新开始。
-ar=يعيد البدء من نقطة الحفظ الحالية.
 
 en=TOGGLE SKIP AHEAD
 fr=BASCULER SAUT EN AVANT
@@ -167,7 +156,6 @@ da=SLÅ SPRING FREM TIL/FRA
 ru=ПЕРЕХОД ВПЕРЕД ВКЛ/ВЫКЛ
 uk=ПЕРЕХІД УПЕРЕД УВІМК/ВИМК
 zh=切换超前跳转
-ar=تبديل القفز للأمام
 
 en=Switches skip-ahead on or off in game.
 fr=En jeu, active ou désactive le saut en avant.
@@ -181,7 +169,6 @@ da=Slår spring frem til eller fra i spillet.
 ru=Включает или выключает переход вперед прямо в игре.
 uk=Вмикає чи вимикає перехід уперед прямо в грі.
 zh=游戏中开关超前跳转。
-ar=يشغل القفز للأمام أو يوقفه أثناء اللعب.
 
 en=HOLD WITH
 fr=MAINTENIR AVEC
@@ -195,7 +182,6 @@ da=HOLD SAMMEN MED
 ru=УДЕРЖИВАТЬ С
 uk=УТРИМУВАТИ З
 zh=组合键
-ar=مع الضغط على
 
 en=NONE
 fr=AUCUNE
@@ -209,7 +195,6 @@ da=INGEN
 ru=НЕТ
 uk=НЕМАЄ
 zh=无
-ar=بلا
 
 en=CTRL
 fr=CTRL
@@ -223,7 +208,6 @@ da=CTRL
 ru=CTRL
 uk=CTRL
 zh=CTRL
-ar=CTRL
 
 en=SHIFT
 fr=SHIFT
@@ -237,7 +221,6 @@ da=SHIFT
 ru=SHIFT
 uk=SHIFT
 zh=SHIFT
-ar=SHIFT
 
 en=ALT
 fr=ALT
@@ -251,7 +234,6 @@ da=ALT
 ru=ALT
 uk=ALT
 zh=ALT
-ar=ALT
 
 en=LEFT CTRL
 fr=CTRL GAUCHE
@@ -265,7 +247,6 @@ da=VENSTRE CTRL
 ru=ЛЕВЫЙ CTRL
 uk=ЛІВИЙ CTRL
 zh=左 CTRL
-ar=CTRL الأيسر
 
 en=RIGHT CTRL
 fr=CTRL DROIT
@@ -279,7 +260,6 @@ da=HØJRE CTRL
 ru=ПРАВЫЙ CTRL
 uk=ПРАВИЙ CTRL
 zh=右 CTRL
-ar=CTRL الأيمن
 
 en=LEFT SHIFT
 fr=SHIFT GAUCHE
@@ -293,7 +273,6 @@ da=VENSTRE SHIFT
 ru=ЛЕВЫЙ SHIFT
 uk=ЛІВИЙ SHIFT
 zh=左 SHIFT
-ar=SHIFT الأيسر
 
 en=RIGHT SHIFT
 fr=SHIFT DROIT
@@ -307,7 +286,6 @@ da=HØJRE SHIFT
 ru=ПРАВЫЙ SHIFT
 uk=ПРАВИЙ SHIFT
 zh=右 SHIFT
-ar=SHIFT الأيمن
 
 en=LEFT ALT
 fr=ALT GAUCHE
@@ -321,7 +299,6 @@ da=VENSTRE ALT
 ru=ЛЕВЫЙ ALT
 uk=ЛІВИЙ ALT
 zh=左 ALT
-ar=ALT الأيسر
 
 en=RIGHT ALT
 fr=ALT DROIT
@@ -335,7 +312,6 @@ da=HØJRE ALT
 ru=ПРАВЫЙ ALT
 uk=ПРАВИЙ ALT
 zh=右 ALT
-ar=ALT الأيمن
 
 en=Key you must hold with the checkpoint keys.
 fr=Touche à maintenir avec les touches de point de contrôle.
@@ -349,7 +325,6 @@ da=Tast, du skal holde sammen med kontrolpunkttasterne.
 ru=Клавиша, которую надо удерживать вместе с клавишами контрольных точек.
 uk=Клавіша, яку треба утримувати разом із клавішами контрольних точок.
 zh=使用检查点键时需同时按住的键。
-ar=مفتاح يجب الضغط عليه مع مفاتيح نقاط الحفظ.
 
 en=SKIP AHEAD TO UNREACHED
 fr=SAUT VERS LES POINTS NON ATTEINTS
@@ -363,7 +338,6 @@ da=SPRING FREM TIL UNÅEDE
 ru=ПЕРЕХОД К НЕПРОЙДЕННЫМ
 uk=ПЕРЕХІД ДО НЕПРОЙДЕНИХ
 zh=跳至未到达处
-ar=القفز إلى نقاط لم تبلغها
 
 en=Next checkpoint can jump to places you haven't reached yet.
 fr=Le point de contrôle suivant peut mener à des lieux que vous n'avez pas encore atteints.
@@ -377,7 +351,6 @@ da=Næste kontrolpunkt kan hoppe til steder, du ikke har nået endnu.
 ru=«Следующая точка» может перенести туда, куда вы еще не дошли.
 uk=Наступна точка може перенести туди, куди ви ще не дійшли.
 zh=“下一个检查点”可跳到你尚未到达的位置。
-ar=يمكن للنقطة التالية القفز إلى أماكن لم تصلها بعد.
 
 en=CHECKPOINTS KEPT
 fr=POINTS CONSERVÉS
@@ -391,7 +364,6 @@ da=GEMTE KONTROLPUNKTER
 ru=ХРАНИТЬ ТОЧЕК
 uk=ЗБЕРІГАТИ ТОЧОК
 zh=保留检查点数
-ar=النقاط المحفوظة
 
 en=How many checkpoints are remembered per level.
 fr=Nombre de points de contrôle gardés en mémoire par niveau.
@@ -405,7 +377,6 @@ da=Hvor mange kontrolpunkter der huskes pr. bane.
 ru=Сколько контрольных точек запоминается на уровень.
 uk=Скільки контрольних точок запам’ятовується на рівень.
 zh=每关记住的检查点数量。
-ar=عدد نقاط الحفظ التي تبقى محفوظة في كل مستوى.
 
 en=ONLY SAVE WHILE ALIVE
 fr=SAUVEGARDE UNIQUEMENT EN VIE
@@ -419,7 +390,6 @@ da=GEM KUN I LIVE
 ru=СОХРАНЯТЬ ТОЛЬКО ЖИВЫМ
 uk=ЗБЕРІГАТИ ЛИШЕ ЖИВИМ
 zh=仅存活时保存
-ar=الحفظ وأنت حي فقط
 
 en=Can't save while you're dead.
 fr=Impossible de sauvegarder quand vous êtes mort.
@@ -433,7 +403,6 @@ da=Du kan ikke gemme, mens du er død.
 ru=Нельзя сохраниться, когда вы мертвы.
 uk=Не можна зберегтися, коли ви мертві.
 zh=死亡时无法保存。
-ar=لا يمكن الحفظ وأنت ميت.
 
 en=WORK IN CO-OP
 fr=ACTIF EN COOP
@@ -447,7 +416,6 @@ da=VIRKER I CO-OP
 ru=В КООПЕРАТИВЕ
 uk=У КООПЕРАТИВІ
 zh=合作中可用
-ar=تفعيل في التعاوني
 
 en=Checkpoint keys also work online.
 fr=Les touches de point de contrôle marchent aussi en ligne.
@@ -461,7 +429,6 @@ da=Kontrolpunkttasterne virker også online.
 ru=Клавиши контрольных точек работают и по сети.
 uk=Клавіші контрольних точок працюють і в онлайн-грі.
 zh=联机时检查点键也可使用。
-ar=تعمل مفاتيح نقاط الحفظ عبر الإنترنت أيضا.
 
 en=ERROR BEEP
 fr=BIP D'ERREUR
@@ -475,7 +442,6 @@ da=FEJLBIP
 ru=СИГНАЛ ОШИБКИ
 uk=СИГНАЛ ПОМИЛКИ
 zh=错误提示音
-ar=صفير الخطأ
 
 en=Beeps when a key can't do anything.
 fr=Émet un bip quand une touche ne peut rien faire.
@@ -489,4 +455,3 @@ da=Bipper, når en tast ikke kan gøre noget.
 ru=Сигнал, когда клавиша ничего не может сделать.
 uk=Сигнал, коли клавіша нічого не може зробити.
 zh=按键无效时发出提示音。
-ar=يصفر عندما لا يستطيع المفتاح فعل شيء.
