@@ -1,4 +1,5 @@
-// ConvictionCheckpoints - Ultimate ASI Loader plugin for Splinter Cell: Conviction (PC, Conviction_game.exe 1.04).
+// ConvictionCheckpoints - Ultimate ASI Loader plugin for Splinter Cell: Conviction (PC, Conviction_game.exe:
+// retail 1.04 and the Ubisoft Connect 2015 build; any other build is left alone).
 //
 // Checkpoint anywhere, then respawn back and forward through every checkpoint of the current level, in
 // every mode (story, co-op story, Hunter, Last Stand, Infiltration, Face-Off).
@@ -13,7 +14,8 @@
 // order they were taken. Dying or the menu's "restart checkpoint" reloads the checkpoint you last
 // respawned at or saved.
 //
-// How the game does it (see notes\checkpoints.md):
+// How the game does it (see notes\checkpoints.md; retail 1.04 addresses, the Ubisoft Connect ones are in
+// the tables below):
 //   * UGameEngine (vtable 0x10B7FEC) keeps checkpoints in memory as FCheckpointMemWriter objects
 //     (0x4C bytes; TArray<BYTE> data at +0x3C, count at +0x40): +0x298 the level baseline taken at map
 //     load, +0x29C the level's initial checkpoint, +0x2A0 the last checkpoint. Each checkpoint is a delta
@@ -44,7 +46,8 @@
 //     +0x48C/+0x490) whose SaveID is not in the level's used list (ULevel+0x418) is taken.
 //   Then the new checkpoint is respawned at. Level scripts are not advanced (objectives, cutscenes).
 //
-// Every address is checked against its expected bytes first; on any mismatch nothing is patched.
+// Every address is checked against its expected bytes first; on any mismatch (or an unknown game build)
+// nothing is patched.
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -75,37 +78,42 @@ using scc::PatchSlot;
 namespace {
 
 // ---------------------------------------------------------------------------------------------
-// Game addresses (Conviction_game.exe, image base 0x400000, no ASLR)
+// Game addresses (Conviction_game.exe, image base 0x400000, no ASLR): scc::VA(retail 1.04, Ubisoft
+// Connect 2015), 0 on any other build (Install refuses it).
 // ---------------------------------------------------------------------------------------------
-constexpr DWORD VT_GameEngine = 0x010B7FEC;
+const DWORD VT_GameEngine = scc::VA(0x010B7FEC, 0x010B8044);
 constexpr DWORD SLOT_Tick = 0x5C;                  // void __thiscall(engine, float dt), ret 4
-constexpr DWORD FN_Tick = 0x0079F0D9;
+const DWORD FN_Tick = scc::VA(0x0079F0D9, 0x0079F601);
 constexpr DWORD SLOT_LocalController = 0x128;      // APlayerController* __thiscall(engine)
-constexpr DWORD FN_LocalController = 0x00796F8A;
+const DWORD FN_LocalController = scc::VA(0x00796F8A, 0x00797210);
 constexpr DWORD SLOT_RequestLoadLast = 0x258;      // void __thiscall(engine)
-constexpr DWORD FN_RequestLoadLast = 0x007974DD;
+const DWORD FN_RequestLoadLast = scc::VA(0x007974DD, 0x00797763);
 
-constexpr DWORD FN_SaveCheckpoint = 0x0079B87C;    // int __thiscall(engine, int saveId, SpawnInfo*, int), ret 0xC
-constexpr DWORD FN_CanCheckpoint = 0x007957D2;     // int __thiscall(engine)
-constexpr DWORD FN_TakeBaseline = 0x0079B81F;      // void __thiscall(engine)   (map load)
-constexpr DWORD FN_ClearCheckpoints = 0x00795759;  // void __thiscall(engine)
-constexpr DWORD FN_WriterCopy = 0x007989E1;        // FCheckpointMemWriter* __thiscall(mem, const writer& src), ret 4
-constexpr DWORD FN_GameNew = 0x0040C477;           // void* __cdecl(size_t)
-constexpr DWORD FN_SendSyncEvent = 0x007D16A8;     // void __thiscall(controller, int id, SyncBuf*), ret 8
-constexpr DWORD FN_SyncDispatch = 0x007CA734;      // void __thiscall(this, int id, SyncBuf*), ret 8
-constexpr DWORD FN_GetEngine = 0x00792C63;         // UGameEngine* __cdecl()
+const DWORD FN_SaveCheckpoint = scc::VA(0x0079B87C, 0x0079BD97);    // int __thiscall(engine, int saveId, SpawnInfo*, int), ret 0xC
+const DWORD FN_CanCheckpoint = scc::VA(0x007957D2, 0x00795A47);     // int __thiscall(engine)
+const DWORD FN_TakeBaseline = scc::VA(0x0079B81F, 0x0079BD3A);      // void __thiscall(engine)   (map load)
+const DWORD FN_ClearCheckpoints = scc::VA(0x00795759, 0x0079599B);  // void __thiscall(engine)
+const DWORD FN_WriterCopy = scc::VA(0x007989E1, 0x00798F21);        // FCheckpointMemWriter* __thiscall(mem, const writer& src), ret 4
+const DWORD FN_GameNew = scc::VA(0x0040C477, 0x0040CB3A);           // void* __cdecl(size_t)
+const DWORD FN_SendSyncEvent = scc::VA(0x007D16A8, 0x007D1A78);     // void __thiscall(controller, int id, SyncBuf*), ret 8
+const DWORD FN_SyncDispatch = scc::VA(0x007CA734, 0x007CAADD);      // void __thiscall(this, int id, SyncBuf*), ret 8
+const DWORD FN_GetEngine = scc::VA(0x00792C63, 0x00792ECC);         // UGameEngine* __cdecl()
 
-constexpr DWORD G_NetSession = 0x0142DFC4;         // != 0: networked (sync events instead of local flags)
+const DWORD G_NetSession = scc::VA(0x0142DFC4, 0x0142F084);  // != 0: networked (sync events instead of local flags)
 
 // Unvisited-checkpoint cheat
-constexpr DWORD G_MatchManager = 0x0141E8FC;       // AEMatchManager*
-constexpr DWORD FN_CurrentBB = 0x00550A93;         // int __cdecl()   current black box id
-constexpr DWORD FN_GateSwitch = 0x0055E00E;        // void __thiscall(gate)   a player passed the gate
-constexpr DWORD FN_IdListHas = 0x004C9EE6;         // int __thiscall(TArray<int>*, const int*), ret 4
-constexpr DWORD FN_IdListAdd = 0x0087D941;         // void __thiscall(TArray<int>*, const int*), ret 4
-constexpr DWORD VT_CoopGate = 0x00FF65D4;          // AECoopGateBBLVolume
-constexpr DWORD VT_SaveTrigger = 0x00FF99BC;       // AESaveTriggerVolume
-constexpr DWORD kMatchManagerVts[] = {0x00FF1D64, 0x00FF22F4, 0x00FF2884, 0x00FF2E74, 0x00FF3414, 0x00FF39B4};
+const DWORD G_MatchManager = scc::VA(0x0141E8FC, 0x0141F9BC);       // AEMatchManager*
+const DWORD FN_CurrentBB = scc::VA(0x00550A93, 0x005511D7);         // int __cdecl()   current black box id
+const DWORD FN_GateSwitch = scc::VA(0x0055E00E, 0x0055E6DA);        // void __thiscall(gate)   a player passed the gate
+const DWORD FN_IdListHas = scc::VA(0x004C9EE6, 0x0047296D);         // int __thiscall(TArray<int>*, const int*), ret 4
+const DWORD FN_IdListAdd = scc::VA(0x0087D941, 0x007F9EE3);         // void __thiscall(TArray<int>*, const int*), ret 4
+const DWORD VT_CoopGate = scc::VA(0x00FF65D4, 0x00FF660C);          // AECoopGateBBLVolume
+const DWORD VT_SaveTrigger = scc::VA(0x00FF99BC, 0x00FF99F4);       // AESaveTriggerVolume
+const DWORD FN_GateTouch = scc::VA(0x0055E3BA, 0x0055EA86);         // AECoopGateBBLVolume vtable +0x42C
+const DWORD FN_TriggerTouch = scc::VA(0x00560B1C, 0x00561179);      // AESaveTriggerVolume vtable +0x498
+// AEMatchManager and its five game-mode subclasses (CoopStory, FaceOff, Hunter, PureStealth, LastStand)
+constexpr DWORD kMatchManagerVtsRetail[] = {0x00FF1D64, 0x00FF22F4, 0x00FF2884, 0x00FF2E74, 0x00FF3414, 0x00FF39B4};
+constexpr DWORD kMatchManagerVtsUbi[] = {0x00FF1D9C, 0x00FF232C, 0x00FF28BC, 0x00FF2EAC, 0x00FF344C, 0x00FF39EC};
 
 struct CallSite {
     DWORD va;
@@ -113,14 +121,14 @@ struct CallSite {
     const char* what;
 };
 const CallSite kSaveSites[] = {
-    {0x0055E1B5, FN_SaveCheckpoint, "hard checkpoint"},
-    {0x00560C63, FN_SaveCheckpoint, "checkpoint (script)"},
-    {0x0079C44E, FN_SaveCheckpoint, "console SAVECHECKPOINT"},
-    {0x0079F0AF, FN_SaveCheckpoint, "level start"},
+    {scc::VA(0x0055E1B5, 0x0055E881), FN_SaveCheckpoint, "hard checkpoint"},
+    {scc::VA(0x00560C63, 0x005612C0), FN_SaveCheckpoint, "checkpoint (script)"},
+    {scc::VA(0x0079C44E, 0x0079C976), FN_SaveCheckpoint, "console SAVECHECKPOINT"},
+    {scc::VA(0x0079F0AF, 0x0079F5D7), FN_SaveCheckpoint, "level start"},
 };
-const CallSite kBaselineSite = {0x007A1A6A, FN_TakeBaseline, "map load baseline"};
-const CallSite kClearSite = {0x0079CF62, FN_ClearCheckpoints, "clear checkpoints"};
-const CallSite kDispatchSite = {0x007CAD7D, FN_SyncDispatch, "sync event dispatch"};
+const CallSite kBaselineSite = {scc::VA(0x007A1A6A, 0x007A1F92), FN_TakeBaseline, "map load baseline"};
+const CallSite kClearSite = {scc::VA(0x0079CF62, 0x0079D48A), FN_ClearCheckpoints, "clear checkpoints"};
+const CallSite kDispatchSite = {scc::VA(0x007CAD7D, 0x007CB0F1), FN_SyncDispatch, "sync event dispatch"};
 
 // Engine fields
 constexpr DWORD ENG_Client = 0x44;
@@ -137,37 +145,53 @@ constexpr DWORD WR_Data = 0x3C;
 constexpr DWORD WR_Count = 0x40;
 constexpr DWORD WR_Size = 0x4C;
 
+// hex: the retail 1.04 bytes; ubiHex: the Ubisoft Connect bytes where they differ (rel32 / absolute
+// operands), null = the same bytes.
 struct Sig {
     DWORD va;
     const char* hex;
     const char* what;
+    const char* ubiHex;
 };
+const char* SigHex(const Sig& s) {
+    return scc::GameBuild() == scc::BUILD_UBI2015 && s.ubiHex ? s.ubiHex : s.hex;
+}
 const Sig kSigs[] = {
-    {FN_SaveCheckpoint, "56 8B F1 E8 4E 9F FF FF 85 C0 0F 84 CD 00 00 00", "UGameEngine::SaveCheckpoint"},
-    {0x0079B91F, "FF B6 A4 02 00 00 8B CE 50 89 86 A0 02 00 00", "SaveCheckpoint: store +0x2A0"},
-    {FN_CanCheckpoint, "83 3D 7C 21 3A 01 00 75 17 83 3D 4C 23 3A 01 00", "CanCheckpoint"},
-    {FN_WriterCopy, "53 56 57 8B F9 E8 12 DA C7 FF 8B 5C 24 10 33 C0", "FCheckpointMemWriter copy"},
-    {FN_GameNew, "E8 E4 6B 03 00 85 C0 74 07", "operator new"},
-    {FN_SendSyncEvent, "83 3D C4 DF 42 01 00 74 0F 8B 89 30 04 00 00 85", "send sync event"},
+    // Ubisoft Connect: the prologue is laid out differently (saveId != 0 also sets a byte flag first,
+    // then the same CanCheckpoint gate, serialise, +0x29C / +0x2A0 copies and ret 0xC).
+    {FN_SaveCheckpoint, "56 8B F1 E8 4E 9F FF FF 85 C0 0F 84 CD 00 00 00", "UGameEngine::SaveCheckpoint",
+     "56 57 33 FF 39 7C 24 0C 8B F1 74 07 C6 05 74 A7 42 01 01 E8 98 9C FF FF 85 C0 0F 84 C9 00 00 00"},
+    {scc::VA(0x0079B91F, 0x0079BE47), "FF B6 A4 02 00 00 8B CE 50 89 86 A0 02 00 00", "SaveCheckpoint: store +0x2A0"},
+    {FN_CanCheckpoint, "83 3D 7C 21 3A 01 00 75 17 83 3D 4C 23 3A 01 00", "CanCheckpoint",
+     "83 3D 3C 32 3A 01 00 75 17 83 3D 08 34 3A 01 00"},
+    {FN_WriterCopy, "53 56 57 8B F9 E8 12 DA C7 FF 8B 5C 24 10 33 C0", "FCheckpointMemWriter copy",
+     "53 56 57 8B F9 E8 AD E0 C7 FF 8B 5C 24 10 33 C0"},
+    {FN_GameNew, "E8 E4 6B 03 00 85 C0 74 07", "operator new", "E8 E4 6D 03 00 85 C0 74 07"},
+    {FN_SendSyncEvent, "83 3D C4 DF 42 01 00 74 0F 8B 89 30 04 00 00 85", "send sync event",
+     "83 3D 84 F0 42 01 00 74 0F 8B 89 30 04 00 00 85"},
     {FN_SyncDispatch, "55 8D AC 24 68 FC FF FF 81 EC 18 04 00 00", "sync event dispatcher"},
-    {0x007CA75C, "48 83 F8 12", "dispatcher: ids 1..0x13"},
-    {FN_RequestLoadLast, "55 8B EC 81 EC 0C 04 00 00 A1 7C 82 34 01 33 C5", "RequestLoadLastCheckpoint"},
-    {0x00797588, "81 8E FC 01 00 00 00 00 08 00", "RequestLoadLastCheckpoint: flag"},
-    {0x0079F7DD, "8B 86 FC 01 00 00 A9 00 00 04 00", "Tick: load-initial test"},
-    {0x0079F879, "A9 00 00 08 00", "Tick: load-last test"},
-    {FN_TakeBaseline, "55 8B EC 83 EC 30 57 8B F9 E8 A5 9F FF FF 85 C0", "TakeBaseline"},
+    {scc::VA(0x007CA75C, 0x007CAB05), "48 83 F8 12", "dispatcher: ids 1..0x13"},
+    {FN_RequestLoadLast, "55 8B EC 81 EC 0C 04 00 00 A1 7C 82 34 01 33 C5", "RequestLoadLastCheckpoint",
+     "55 8B EC 81 EC 0C 04 00 00 A1 1C 93 34 01 33 C5"},
+    {scc::VA(0x00797588, 0x0079780E), "81 8E FC 01 00 00 00 00 08 00", "RequestLoadLastCheckpoint: flag"},
+    {scc::VA(0x0079F7DD, 0x0079FD05), "8B 86 FC 01 00 00 A9 00 00 04 00", "Tick: load-initial test"},
+    {scc::VA(0x0079F879, 0x0079FDA1), "A9 00 00 08 00", "Tick: load-last test"},
+    {FN_TakeBaseline, "55 8B EC 83 EC 30 57 8B F9 E8 A5 9F FF FF 85 C0", "TakeBaseline",
+     "55 8B EC 83 EC 30 57 8B F9 E8 FF 9C FF FF 85 C0"},
     {FN_ClearCheckpoints, "56 8B F1 57 8D BE 98 02 00 00 8B 0F 85 C9 74 09", "ClearCheckpoints"},
     {FN_LocalController, "8B 81 9C 01 00 00 56 33 F6 3B C6 75", "GetLocalController"},
-    {FN_GetEngine, "83 3D 78 21 3A 01 00 75 09 A1 70 23", "GetEngine"},
+    {FN_GetEngine, "83 3D 78 21 3A 01 00 75 09 A1 70 23", "GetEngine", "83 3D 38 32 3A 01 00 75 09 A1 2C 34"},
 };
 // Only the cheat depends on these; a mismatch turns the cheat off and leaves the rest working.
 const Sig kCheatSigs[] = {
     {FN_GateSwitch, "55 8D 6C 24 88 81 EC 90 00 00 00 53 56 8B D9", "coop gate switch"},
     {FN_IdListHas, "8B 41 04 56 33 F6 85 C0 7E 14 8B 54 24 08 8B 12", "id list contains"},
     {FN_IdListAdd, "56 6A 04 6A 01 8B F1 E8", "id list add"},
-    {FN_CurrentBB, "E8 CB 21 24 00 85 C0 74 0F E8 C2 21 24 00 8B 10", "current black box"},
-    {0x00560B4F, "8B B3 34 01 00 00 57 8D BE 18 04 00 00", "save trigger: level used-id list +0x418"},
-    {0x0055DEBB, "8B 81 A8 03 00 00 85 C0 8B 54 24 04 74 2C 39 90 88 04 00 00", "gate sides +0x3A8, hold id +0x488"},
+    {FN_CurrentBB, "E8 CB 21 24 00 85 C0 74 0F E8 C2 21 24 00 8B 10", "current black box",
+     "E8 F0 1C 24 00 85 C0 74 0F E8 E7 1C 24 00 8B 10"},
+    {scc::VA(0x00560B4F, 0x005611AC), "8B B3 34 01 00 00 57 8D BE 18 04 00 00", "save trigger: level used-id list +0x418"},
+    {scc::VA(0x0055DEBB, 0x0055E587), "8B 81 A8 03 00 00 85 C0 8B 54 24 04 74 2C 39 90 88 04 00 00",
+     "gate sides +0x3A8, hold id +0x488"},
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -531,8 +555,9 @@ bool SaveAt(BYTE* eng, int saveId, SpawnInfo& s) {
 
 bool IsMatchManager(BYTE* mm) {
     DWORD vt = U32(mm, 0);
-    for (DWORD v : kMatchManagerVts)
-        if (vt == v) return true;
+    const DWORD* vts = scc::GameBuild() == scc::BUILD_UBI2015 ? kMatchManagerVtsUbi : kMatchManagerVtsRetail;
+    for (int i = 0; i < 6; ++i)
+        if (vt == vts[i]) return true;
     return false;
 }
 
@@ -971,9 +996,12 @@ bool Install() {
         Log("Unexpected image base; disabled");
         return false;
     }
+    int build = scc::GameBuild();
+    Log("Game build: %s", scc::BuildName(build));
+    if (build == scc::BUILD_UNKNOWN) return false;
     bool ok = true;
     for (const Sig& s : kSigs) {
-        if (!CheckBytes(s.va, s.hex)) {
+        if (!CheckBytes(s.va, SigHex(s))) {
             Log("Signature mismatch at %08lX (%s)", s.va, s.what);
             ok = false;
         }
@@ -1008,13 +1036,13 @@ bool Install() {
 
     g_cheatOk = true;
     for (const Sig& s : kCheatSigs)
-        if (!CheckBytes(s.va, s.hex)) {
+        if (!CheckBytes(s.va, SigHex(s))) {
             Log("Cheat signature mismatch at %08lX (%s): unvisited-checkpoint cheat disabled", s.va, s.what);
             g_cheatOk = false;
         }
     const DWORD* gvt = reinterpret_cast<const DWORD*>(VT_CoopGate);
     const DWORD* tvt = reinterpret_cast<const DWORD*>(VT_SaveTrigger);
-    if (gvt[0x42C / 4] != 0x0055E3BA || tvt[0x498 / 4] != 0x00560B1C) {
+    if (gvt[0x42C / 4] != FN_GateTouch || tvt[0x498 / 4] != FN_TriggerTouch) {
         Log("Gate / save trigger vtables do not match: unvisited-checkpoint cheat disabled");
         g_cheatOk = false;
     }
