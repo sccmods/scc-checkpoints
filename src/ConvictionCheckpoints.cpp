@@ -154,7 +154,7 @@ struct Sig {
     const char* ubiHex;
 };
 const char* SigHex(const Sig& s) {
-    return scc::GameBuild() == scc::BUILD_UBI2015 && s.ubiHex ? s.ubiHex : s.hex;
+    return scc::UbiLayout() && s.ubiHex ? s.ubiHex : s.hex;
 }
 const Sig kSigs[] = {
     // Ubisoft Connect: the prologue is laid out differently (saveId != 0 also sets a byte flag first,
@@ -555,9 +555,9 @@ bool SaveAt(BYTE* eng, int saveId, SpawnInfo& s) {
 
 bool IsMatchManager(BYTE* mm) {
     DWORD vt = U32(mm, 0);
-    const DWORD* vts = scc::GameBuild() == scc::BUILD_UBI2015 ? kMatchManagerVtsUbi : kMatchManagerVtsRetail;
+    const DWORD* vts = scc::UbiLayout() ? kMatchManagerVtsUbi : kMatchManagerVtsRetail;
     for (int i = 0; i < 6; ++i)
-        if (vt == vts[i]) return true;
+        if (vt == (scc::GameBuild() == scc::BUILD_STEAM ? scc::VA(0, vts[i]) : vts[i])) return true;
     return false;
 }
 
